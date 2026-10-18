@@ -1,15 +1,14 @@
 import tkinter as tk
-from tkinter import ttk
 import queue
-from Monitor.gui.guiBase import guiBase, GREY, PINK, font_bold
+from Monitor.gui.guiBase import guiBase, GREY, font_bold
 from Monitor.gui.widgets import Journal, Champs, Tableau
-
+from typing import Any
 # ============================================================
 # GUI
 # ============================================================
 
 class gui(guiBase):
-    def __init__(self, context):
+    def __init__(self, context: dict[str, Any]):
         super().__init__(context)
         root = self.root
         root.geometry('700x700+50+50')
@@ -76,27 +75,6 @@ class gui(guiBase):
         bloc_buttons.pack(fill="x", padx=5, pady=5)
             
 
-#---------------------
-# Méthodes utilitaires
-# --------------------
-#         
-     
-    def parse(self, event):
-        if self.responseform is None: return
-        form_new = {}
-        for key in self.responseform: # type: ignore
-            self.responseform[key].configure(background='white')
-            form_new[key] = self.responseform[key].get()
-        self.metier_queue.put(('form', form_new))
-        self.responseform = None
-        self.bouton_valid.config(state=tk.DISABLED) # type: ignore
-        self.changer_background('white')
-
-    def changer_background(self, color):
-        # On force des bordures sombres pour simuler un relief solid/sunken
-        self.style.configure('MonMix.TEntry', fieldbackground=color )
-        self.style.configure('MonMix.TCombobox', fieldbackground=color)
-
 #
 # Procedures de traitement des commandes reçues par update
 # ========================================================
@@ -110,17 +88,17 @@ class gui(guiBase):
     #     self.changer_background('lightgrey')
     #     self.responseform = form 
 
-    def traiter_stop(self, msg_type, payload):
+    def traiter_stop(self, msg_type: str, payload: Any):
         self.root.quit()
 
-    def traiter_log(self, msg_type, payload):
+    def traiter_log(self, msg_type: str, payload: Any):
         self.log.insert("end", payload)# type: ignore
         self.log.see("end") # type: ignore
     
-    def traiter_title(self, msg_type, payload):
+    def traiter_title(self, msg_type: str, payload: Any):
         self.root.title(payload)
 
-    def traiter_erreur(self, msg_type, payload):
+    def traiter_erreur(self, msg_type: str, payload: Any):
         self.traiter_champ('erreur', payload)
 
     # def traiter_erreur(self, msg_type, payload):
@@ -128,15 +106,15 @@ class gui(guiBase):
     #     self.erreur.insert(0, payload)    # type: ignore
     #     self.erreur.configure(background=PINK)    # type: ignore
 
-    def traiter_row(self, msg_type, payload):
+    def traiter_row(self, msg_type: str, payload: Any):
         self.tree.insert("", "end", values=payload) # payload est un tuple # type: ignore
         self.tree.yview_moveto(1)  # On scroll vers le bas pour voir la dernière ligne ajoutée # type: ignore
 
-    dejavu = []
-    def traiter_popup(self, msg_type, payload):
+    dejavu: list[str] = []
+    def traiter_popup(self, msg_type: str, payload: Any):
         # Création de la fenêtre secondaire
         popup = tk.Toplevel(self.root)
-        popup.attributes('-topmost', True)
+        popup.attributes('-topmost', True) # type: ignore
       
         # Rendre la popup modale (optionnel : empêche d'interagir avec la fenêtre principale)
         popup.grab_set() 
@@ -164,13 +142,16 @@ class gui(guiBase):
         y = (Y-h) // 2         # Au milieu de la moitié droite de l'écran
         popup.geometry(f"+{x}+{y}")
   
-        def valid(button):
+        def valid(button: None|str|tk.Button) -> None:
+            result:str = ""
+            
             if button is None:
                 result = '__fermer__'
             elif button == '__tout__':
                 result = '__tout__'
             else:
-                result = button["text"]
+                assert isinstance(button, tk.Button)
+                result = str(button["text"])
                 self.dejavu.append(result)
 
             self.metier_queue.put((msg_type, result)) # type: ignore
@@ -179,12 +160,12 @@ class gui(guiBase):
        
 
 if __name__ == "__main__":
-    context = {}
+    context = dict[str, Any]()
     root = tk.Tk()
-    gui_queue = queue.Queue()
+    gui_queue: queue.Queue[tuple[str, Any]] = queue.Queue()
     context['queues'] = gui_queue, None
     context['gui_root'] = root
-    mygui = gui(context)
+    mygui = gui(context=context)
     root.after(100, mygui.update)
     root.mainloop()
     

@@ -17,11 +17,12 @@ class Excel(ABC):
     EXIST, OPEN, NEW = range(3)
 
     def __init__(self, acct:str, rep:str='', worksheetname:str='', modelpath:str=''):
-        self.Appli: win32.CDispatch | None = None   # L'application Excel
-        self.WorkBook: win32.CDispatch | None = None      # Le classeur Excel
-        self.WorkSheet: win32.CDispatch | None = None      # La feuille de calcul Excel
+        # self.Appli: win32.CDispatch | None = None   # L'application Excel
+        # self.WorkBook: win32.CDispatch | None = None      # Le classeur Excel
+        # self.WorkSheet: win32.CDispatch | None = None      # La feuille de calcul Excel
 
         match = re.search(r"(.*) N° (\S+) (.*)", acct)
+        assert match is not None, f"Le compte '{acct}' ne correspond pas au format attendu."
         type_compte, numero, titulaire = match.groups()
 
         WorkBookname = titulaire + '.xlsx'             # Nom du classeur Excel pour le compte
@@ -49,8 +50,9 @@ class Excel(ABC):
                 #focus(self.WorkBook.Windows[0].Hwnd)   #Ouvre le classeur existant
                 self.status = Excel.OPEN
             else:
-                self.WorkBook = self.Appli.Workbooks.Add(modelpath)  # Crée un nouveau classeur à partir du modèle
-                self.WorkBook.SaveAs(self.nomfic)  # Enregistre le nouveau classeur sous le nom de fichier spécifié
+                wb = self.Appli.Workbooks.Add(modelpath)  # Crée un nouveau classeur à partir du modèle
+                wb.SaveAs(self.nomfic)  # Enregistre le nouveau classeur sous le nom de fichier spécifié
+                self.WorkBook = wb
                 self.status = Excel.NEW
         assert self.WorkBook is not None
         self.hwnd = self.Appli.Hwnd
@@ -68,22 +70,23 @@ class Excel(ABC):
             wsModèle.Copy(None,sheets(sheets.Count))
             wsModèle.Visible = 0
             self.Appli.ActiveSheet.Name = type_compte
-            self.WorkSheet = self.Appli.ActiveSheet
-            lo = self.WorkSheet.ListObjects.Add(
+            ws_new = self.Appli.ActiveSheet
+            self.WorkSheet = ws_new
+            lo = ws_new.ListObjects.Add(
                 SourceType=1,  # xlSrcRange
-                Source= self.WorkSheet.UsedRange,
+                Source= ws_new.UsedRange,
                 XlListObjectHasHeaders=True  # Plage de données actuelle
             )
             lo.Name = type_compte  # Renomme le tableau de la nouvelle feuille
             self.newAccount = True  
 
+        assert self.WorkSheet is not None
         self.WorkSheet.Activate()  # Active la feuille de calcul pour la rendre visible
 
 
         # Si le tableau est filtré, on affiche toutes les données 
         # pour éviter les problèmes d'ajout de ligne
-        assert self.WorkSheet is not None
-        if (self.WorkSheet.AutoFilterMode and self.WorkSheet.FilterMode) or self.WorkSheet.FilterMode : 
+        if (self.WorkSheet.AutoFilterMode and self.WorkSheet.FilterMode) or self.WorkSheet.FilterMode :
             self.WorkSheet.ShowAllData()
         
         # On récupère la liste des lignes de la feuille de calcul Excel
@@ -106,6 +109,7 @@ class Excel(ABC):
 
 
     def setVisible(self, state:bool):
+        assert self.Appli is not None
         self.Appli.Visible = state
 
     #---------------------------------------------------------

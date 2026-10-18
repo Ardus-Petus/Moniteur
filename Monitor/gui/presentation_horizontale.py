@@ -1,7 +1,7 @@
 # geometry.py
 import Monitor.utils.winmgt as winmgt
-import ctypes
 from win32api import GetMonitorInfo, MonitorFromPoint
+from typing import Callable, Any
 
 class Presentation:
     
@@ -37,7 +37,7 @@ class Presentation:
             'droite': self.pos_right
         }[pos]
 
-    def filter(self,msg_type, payload, pos):
+    def filter(self,msg_type:str, payload: Any, pos: Callable[[int], None]):
         if msg_type == "HTML_pos":
             hwnd_html = payload
             pos(hwnd_html)

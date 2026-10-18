@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
-from typing import Literal
-from Monitor.gui.guiBase import guiBase, font_bold, font_,   PINK, GREY
+from typing import Literal, Callable, Any       
+from Monitor.gui.guiBase import font_bold, font_,  GREY
 
 class MLFrame(tk.Frame):
     def __init__(self, parent: tk.Widget|tk.Tk, text: str, label_bg: str = GREY):
@@ -24,7 +24,7 @@ def Input(
     options:list[tuple[str, str]], 
     default: int, 
     side:Literal['top', 'left', 'right', 'bottom'],
-    command
+    command: Callable[[], None],
 ):
     bloc_options = MLFrame(parent, text=text)
     frame=tk.Frame(bloc_options.content)
@@ -41,7 +41,7 @@ def Input(
         }
     return bloc_options, user_options_form, bouton_valid
 
-def Champs(base:object, parent: tk.Widget|tk.Tk, text:str, champs:dict):    # Champs
+def Champs(base:object, parent: tk.Widget|tk.Tk, text:str, champs:dict[str, int]) -> MLFrame:    # Champs
     bloc_champs  = MLFrame(parent, text=text)
         
     frame_val = tk.Frame(bloc_champs.content)
@@ -55,7 +55,7 @@ def Champs(base:object, parent: tk.Widget|tk.Tk, text:str, champs:dict):    # Ch
         label = tk.Label(frame, text=champ + ' :')
         label.pack(expand=False, side='left', fill='x', anchor='e', padx=5, pady=2)
     
-        field = tk.Entry(frame, width=champs[champ])   # type: ignore
+        field = tk.Entry(frame, width=champs[champ])   # largeur du champ
         field.pack(expand=True, side='left', fill='x', anchor='w', padx=5, pady=2)
         field.configure(justify='center')
 
@@ -69,7 +69,11 @@ def Champs(base:object, parent: tk.Widget|tk.Tk, text:str, champs:dict):    # Ch
 
     return bloc_champs
 
-def Tableau(parent: tk.Widget|tk.Tk, text="Opérations détectées", columns=[], show='headings'):    # type: ignore # Tableau
+def Tableau(parent: tk.Widget|tk.Tk, 
+            text:str="Opérations détectées", 
+            columns:list[tuple[str, str, float, int, bool, str]]|list[Any]=[], 
+            show:str='headings'
+    ):    # type: ignore # Tableau  
     bloc_tree = MLFrame(parent, text=text)
     cols = columns
     trt_columns = False

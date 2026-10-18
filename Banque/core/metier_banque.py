@@ -1,8 +1,7 @@
 # metier_banque.py
 import locale
-from typing import Type, Any, Callable
+from typing import Any
 import Monitor.utils.winmgt as winmgt
-from Banque.core.Excel import Excel
 from Banque.core.HTML import HTML
 from Banque.core.TrtCompte import TrtCompte
 from Monitor.core.AppMetier import AppMetier
@@ -16,13 +15,12 @@ class ManqueHistorique(Exception):
     pass
 
 class ExtractionMetier(AppMetier):
-    def __init__(self, context):
+    def __init__(self, context: dict[str, Any]):
         # timer.time("Initialisation extraction métier", __name__)
         super().__init__(context)
         
         self.tout_traiter = context.get('tout_traiter', False)
         self.tabexcl = res.read_text('LBP', 'exclusions.txt')
-        self.oHTML:HTML|None = None
         locale.setlocale(category=locale.LC_ALL, locale='')
         def nettoyage():
             if self.oHTML:
@@ -39,11 +37,10 @@ class ExtractionMetier(AppMetier):
         # timer.time("Début de la méthode run", __name__)
 
         def _cb(msgtype:str, value:Any):
-            self.putgui(msgtype, value) # type: ignore
+            self.putgui(msgtype, value)
         def _tr(msg:str):
             _cb("log", msg+'\n')
 
-        nom_compte:str|None = None
 
         _tr('Début du programme d\'extraction')
         _cb("title", "Extraction Metier")
@@ -54,9 +51,8 @@ class ExtractionMetier(AppMetier):
         if not (isclass(clsHTML) and issubclass(clsHTML, HTML)):
             raise TypeError("La classe HTML fournie n'est pas un sous-type de HTML")
         clsDriver = self.context['Driver']
-        self.oHTML = clsHTML(clsDriver)
+        self.oHTML: HTML = clsHTML(clsDriver)
         # timer.time("HTML ouvert et driver initialisé", __name__)
-        chrome = self.oHTML.chrome
         # Signaler au GUI que HTML est ouvert (pour positionnements fenêtre)
         _cb("HTML_pos", self.oHTML.hwnd)
         
@@ -68,7 +64,7 @@ class ExtractionMetier(AppMetier):
         # qui ne verra que les fenêtres Excel
         winmgt.minimize(self.oHTML.hwnd)
 
-        dejavu = []
+        dejavu:list[str] = []
 
         while True:
             _tr("Choix du compte en cours...")
@@ -81,11 +77,12 @@ class ExtractionMetier(AppMetier):
             if self.tout_traiter:       # si on est en mose automatique (tout_traiter)
                 for nom_compte in comptes:
                     if nom_compte not in dejavu:
-                        break           # On sort du for avec un compte non encore traité
+                        break           # On sort du for avec nom_compte non encore traité
                 else:
                     break  # On sort du while (Tous les comptes ont été traités)
+
             else:                       # si on est en mode manuel                               
-                nom_compte = self.getgui('popup', comptes, 999999)   # Lecture du compte choisi par l'utilisateur
+                nom_compte: str = self.getgui('popup', comptes, 999999)   # Lecture du compte choisi par l'utilisateur
                 if nom_compte == '__fermer__':  # L'utilisteur a cliqué sur "Fermer"
                     break
                 elif nom_compte == '__tout__':  # L'utilisateur a cliqué sur "Tout traiter"

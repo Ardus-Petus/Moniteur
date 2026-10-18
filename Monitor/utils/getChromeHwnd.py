@@ -1,12 +1,14 @@
 import time
+from typing import cast
+
 import win32gui
 import win32process
 import win32con
 
 def get_stable_chrome_hwnd(pid: int) -> int | None:
-    hwnds = []
+    hwnds: list[int] = []
 
-    def callback(hwnd, _):
+    def callback(hwnd: int, _: object) -> bool:
         # Vérifie le PID
         _, found_pid = win32process.GetWindowThreadProcessId(hwnd)
         if found_pid != pid:
@@ -26,7 +28,10 @@ def get_stable_chrome_hwnd(pid: int) -> int | None:
             return True
 
         # Style de fenêtre normale
-        style = win32gui.GetWindowLong(hwnd, win32con.GWL_STYLE)
+        style = cast(
+            int,
+            win32gui.GetWindowLong(hwnd, win32con.GWL_STYLE),  # type: ignore[reportUnknownMemberType]
+        )
         if not (style & win32con.WS_OVERLAPPEDWINDOW):
             return True
 
@@ -43,7 +48,9 @@ def get_stable_chrome_hwnd(pid: int) -> int | None:
     return hwnds[0] if hwnds else None
 
 def getChromeWindowFromPid(pid: int) -> int:
-    def callback(hwnd: int, _)-> bool:
+    result: list[tuple[int, int, str, str]] = []
+
+    def callback(hwnd: int, _: object) -> bool:
         cls = win32gui.GetClassName(hwnd)
         if cls == "Chrome_WidgetWin_1":
         # if cls.startswith("Chrome"):
@@ -54,8 +61,8 @@ def getChromeWindowFromPid(pid: int) -> int:
 
      # Chrome peut mettre longtemps à afficher sa fenêtre
     for _ in range(60):  # 6 secondes
-        result = []
-        win32gui.EnumWindows(callback, None) #type: ignore
+        result.clear()
+        win32gui.EnumWindows(callback, None)
         if result:
             break
         time.sleep(0.1)

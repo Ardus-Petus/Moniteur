@@ -4,18 +4,19 @@ from Banque.core.Excel import Excel
 from decimal import Decimal
 import locale
 from typing import Any
+from Banque.core.HTML import HTML
 import importlib.resources as res
-import timer
+# import timer
 
 class TrtCompte():
-    def __init__(self, context, oHTML):
+    def __init__(self, context: dict[str, Any], oHTML:HTML):
         self.putgui = context['putgui']
         self.oHTML = oHTML
         self.oXL = None
         self.context = context
         self.tabexcl = res.read_text('LBP', 'exclusions.txt')
  
-    def run(self, nom_compte):
+    def run(self, nom_compte:str):
         def _cb(msgtype:str, value:Any):
             self.putgui(msgtype, value) # type: ignore
         def _tr(msg:str):

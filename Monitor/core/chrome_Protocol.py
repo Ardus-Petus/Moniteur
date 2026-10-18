@@ -1,3 +1,4 @@
+import subprocess
 from typing import Protocol, overload, Any, Iterable
 
 
@@ -59,7 +60,7 @@ class PageExProtocol(Protocol):
     _page: Any 
     _el: Any 
 
-    def locator(self, selector: str, **kwargs) -> Any: ...
+    def locator(self, selector: str, **kwargs: Any) -> Any: ...
     def goto(self, url: str) -> None: ...
     def wait_for_url(self, pattern: Any, timeout: int) -> None: ...
 
@@ -73,7 +74,7 @@ class ChromeProtocol(Protocol):
     page: PageExProtocol
     context: Any
     browser: Any
-    proc: Any 
+    proc: subprocess.Popen[Any]
     hwnd: int
 
     def findElement(self, selector: str, base: Any = None) -> ILocatorProtocol: ...

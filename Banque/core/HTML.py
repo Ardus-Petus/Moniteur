@@ -1,7 +1,8 @@
 import os
-from typing import Any
+import subprocess
+from typing import Any, Callable
 # from Monitor.core.chrome_Selenium import ChromeDriver
-from Monitor.core.chrome_Protocol import ChromeProtocol, ILocatorProtocol, PageExProtocol
+from Monitor.core.chrome_Protocol import ChromeProtocol, ILocatorProtocol
 from Banque.core.Ope import Ope
 from abc import ABC, abstractmethod
 
@@ -11,10 +12,10 @@ os.environ['WDM_SSL_VERIFY'] = '0'
 class HTML(ABC):
     URL: str  # à définir dans chaque sous-classe
 
-    def __init__(self, cls_driver):
+    def __init__(self, cls_driver: Callable[[str], ChromeProtocol]):
         self.chrome: ChromeProtocol = cls_driver(self.URL)
-        self.proc = self.chrome.proc
-        self.hwnd = self.chrome.hwnd
+        self.proc: subprocess.Popen[Any] = self.chrome.proc   # défini par la classe de base Chrome
+        self.hwnd: int = self.chrome.hwnd
 
     def quit(self) -> None:
         """Ferme proprement Selenium et le processus Chrome associé."""
@@ -82,5 +83,5 @@ class HTML(ABC):
         raise NotImplementedError()
 
     @abstractmethod
-    def charger_page_releve(self, compte) -> None:
+    def charger_page_releve(self, compte: str) -> None:
         raise NotImplementedError

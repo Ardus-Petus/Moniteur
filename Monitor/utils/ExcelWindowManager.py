@@ -7,6 +7,7 @@ import Monitor.utils.winmgt as winmgt
 class ExcelWindowManager:
     def __init__(self):
         self.appli, self.excel_was_running = self._get_excel_instance()
+        assert self.appli is not None
         self.saved_state = None
         self.hwnd = None
 

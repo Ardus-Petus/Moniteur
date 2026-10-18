@@ -2,8 +2,6 @@ from LBP.HTML_LBP import HTML_LBP
 from Banque.core.Ope import Ope
 import datetime
 import time
-import os
-import re
 import csv
 
 class CSV_LBP(HTML_LBP):
@@ -60,7 +58,7 @@ class CSV_LBP(HTML_LBP):
             i (int): L'index dans le tableau self.rows de l'opération à récupérer."""
 
         # Fonction interne pour traiter une ligne du tableau self.rows
-        def _extraire_ope(row) -> Ope:             
+        def _extraire_ope(row: list[str]) -> Ope:             
             _date, _lib, _montant = row
             date = datetime.datetime.strptime(_date, '%d/%m/%Y')
             lib = " ".join(_lib.replace('\n', ' ').split())

@@ -1,9 +1,9 @@
-from selenium.webdriver.remote.webelement import WebElement
 from Banque.core.HTML import HTML
 from Banque.core.Ope import Ope
 import datetime
 import time
-from typing import Any
+from typing import Any, Callable
+from Monitor.core.chrome_Protocol import ChromeProtocol
 import sys
 import re
 
@@ -16,7 +16,7 @@ class HTML_LBP(HTML):
     URL = 'https://voscomptesenligne.labanquepostale.fr/wsost/OstBrokerWeb/loginform?TAM_OP=login&ERROR_CODE=0x00000000&URL=%2Fvoscomptes%2FcanalXHTML%2Fidentif.ea%3Forigin%3Dparticuliers'
 
     
-    def __init__(self, driver):
+    def __init__(self, driver: Callable[[str], ChromeProtocol]):
         super().__init__(driver)
 
         # Saisie de l'identifiant et du mot de passe, puis validation de la connexion

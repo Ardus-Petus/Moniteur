@@ -14,7 +14,7 @@ GREY = "#B5B5B5"
 # ============================================================
 
 class guiBase:
-    def __init__(self, context) -> None:
+    def __init__(self, context: dict[str, Any]) -> None:
         self.context = context
         root=context['gui_root']
         self.root = root
@@ -25,7 +25,7 @@ class guiBase:
         icon_path = os.path.join(os.path.dirname(__file__), '_gui_.ico')
         root.iconbitmap(icon_path) #type: ignore
         W = root.winfo_screenwidth()
-        H = root.winfo_screenheight()
+        # H = root.winfo_screenheight()
         self.ratio = W/1920
         self.style = ttk.Style()
         self.erreur = None
@@ -53,22 +53,22 @@ class guiBase:
 
         self.root.after(100, self.update)
 
-    def traiter_champ(self, msg_type, payload):
+    def traiter_champ(self, msg_type: str, payload: Any):
         entry = getattr(self,f'Entry_{msg_type.replace(' ', '_')}')
         entry.delete(0, 'end')
         entry.insert(0, payload)
         if msg_type.lower() == "erreur":
             entry.configure(background=PINK)
 
-    def traiter_position(self, msg_type, payload):
-        setpos = payload
+    def traiter_position(self, msg_type: str, payload: Any):
+        setpos: Callable[[int], None] = payload
         setpos(ctypes.windll.user32.GetParent(self.root.winfo_id()))
         simulate_manual_resize(self.root)
 
 #-----------------------
 # Procedures utilitaires
 #-----------------------
-def simulate_manual_resize(root)->None:
+def simulate_manual_resize(root: tk.Tk)->None:
     w = root.winfo_width()
     h = root.winfo_height()
 
@@ -85,9 +85,9 @@ def font_bold() ->tkfont.Font:
     return font
 
 if __name__ == "__main__":
-    context = {}
+    context: dict[str, Any] = {}
     root = tk.Tk()
-    gui_queue = queue.Queue()
+    gui_queue: queue.Queue[tuple[str, Any]] = queue.Queue()
     context['queues'] = gui_queue, None
     context['gui_root'] = root
     mygui = guiBase(context)
