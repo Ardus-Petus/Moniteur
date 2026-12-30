@@ -5,7 +5,10 @@ from decimal import Decimal
 import locale
 from typing import Any
 from Banque.core.HTML import HTML
-import importlib.resources as res
+# import importlib.resources as res
+import os
+import sys  
+from pathlib import Path
 # import timer
 
 class TrtCompte():
@@ -14,7 +17,16 @@ class TrtCompte():
         self.oHTML = oHTML
         self.oXL = None
         self.context = context
-        self.tabexcl = res.read_text('LBP', 'exclusions.txt')
+
+        if getattr(sys, 'frozen', False):
+            base = os.path.dirname(sys.executable)
+        else:
+            # En mode développement → dossier du projet
+            base = os.path.abspath(os.path.dirname(__file__) + "/../..")
+
+        path_excl = os.path.join(base, "LBP", "exclusions.txt")
+
+        self.tabexcl = Path(path_excl).read_text()
  
     def run(self, nom_compte:str):
         def _cb(msgtype:str, value:Any):

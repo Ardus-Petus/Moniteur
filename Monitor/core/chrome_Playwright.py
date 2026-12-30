@@ -15,6 +15,12 @@ class PageEx:
     def locator(self, selector: str, **kwargs: Any) -> Locator:
         return self._page.locator(selector, **kwargs)
 
+    def goto(self, url: str) -> None:
+        self._page.goto(url)
+
+    def wait_for_url(self, pattern: Any, timeout: int) -> None:
+        self._page.wait_for_url(pattern, timeout=timeout)
+
     def __getattr__(self, name: str) -> Any:
         return getattr(self._page, name)
 
@@ -42,9 +48,9 @@ class ILocator:
     def inner_html(self) -> str:
         return self.locator.inner_html()
 
-    # @property
-    # def outer_html(self) -> str:
-    #     return self.locator.outer_html()
+    @property
+    def outer_html(self) -> str:
+        return self.locator.evaluate("(el) => el.outerHTML", self.locator)
 
     # --- Recherche relative ---
     def findElement(self, selector: str) -> "ILocator":
@@ -132,7 +138,8 @@ class ChromeDriver(Chrome):
 
     @property
     def current_url(self) -> str:
-        return self.page.evaluate("() => location.href")
+        # return self.page.evaluate("() => location.href")
+        return self.page.url
 
     # ============================================================
     # waitFor — version Playwright officielle
@@ -140,6 +147,7 @@ class ChromeDriver(Chrome):
     def waitFor(self, url: str, delay: int) -> str:
         pattern = re.compile(url)
         self.page.wait_for_url(pattern, timeout=delay * 1000)
+        # self.page.wait_for_load_state("domcontentloaded")
         return self.page.url
 
     # ============================================================

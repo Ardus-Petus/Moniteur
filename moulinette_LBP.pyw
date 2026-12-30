@@ -1,7 +1,7 @@
 from Monitor.core.monitor import Monitor, Context  
 from Banque.core.metier_banque import ExtractionMetier as application
-from Monitor.core.chrome_Playwright import ChromeDriver
-# from Monitor.core.chrome_Selenium import ChromeDriver
+# from Monitor.core.chrome_Playwright import ChromeDriver
+from Monitor.core.chrome_Selenium import ChromeDriver
 
 from Banque.gui.guiBanque import gui
 from Monitor.gui.presentation_horizontale import Presentation

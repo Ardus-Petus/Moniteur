@@ -9,7 +9,7 @@ from Monitor.utils.ExcelWindowManager import ExcelWindowManager
 from datetime import datetime
 from inspect import isclass
 
-import importlib.resources as res
+# import importlib.resources as res
 
 class ManqueHistorique(Exception):
     pass
@@ -20,10 +20,9 @@ class ExtractionMetier(AppMetier):
         super().__init__(context)
         
         self.tout_traiter = context.get('tout_traiter', False)
-        self.tabexcl = res.read_text('LBP', 'exclusions.txt')
         locale.setlocale(category=locale.LC_ALL, locale='')
         def nettoyage():
-            if self.oHTML:
+            if hasattr(self, 'oHTML') and self.oHTML:
                 self.oHTML.quit()
             try: 
                 ewm = ExcelWindowManager()

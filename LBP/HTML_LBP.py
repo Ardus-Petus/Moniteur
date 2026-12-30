@@ -13,7 +13,9 @@ class HTML_LBP(HTML):
     DELAY = 180  # 3 minutes   
     CNXRELEVE = "releve_ccp.ea|releve_cne.ea"
     CNXCOMPTE = "afficheSyntheseCCP-synthese_ccp.ea"
-    URL = 'https://voscomptesenligne.labanquepostale.fr/wsost/OstBrokerWeb/loginform?TAM_OP=login&ERROR_CODE=0x00000000&URL=%2Fvoscomptes%2FcanalXHTML%2Fidentif.ea%3Forigin%3Dparticuliers'
+    URL = "https://voscomptesenligne.labanquepostale.fr/voscomptes/canalXHTML/identif.ea?origin=particuliers"
+    # URL = "https://www.labanquepostale.fr/particulier/connexion-espace-client.html"
+    # URL = 'https://voscomptesenligne.labanquepostale.fr/wsost/OstBrokerWeb/loginform?TAM_OP=login&ERROR_CODE=0x00000000&URL=%2Fvoscomptes%2FcanalXHTML%2Fidentif.ea%3Forigin%3Dparticuliers'
 
     
     def __init__(self, driver: Callable[[str], ChromeProtocol]):
@@ -21,6 +23,9 @@ class HTML_LBP(HTML):
 
         # Saisie de l'identifiant et du mot de passe, puis validation de la connexion
         if len(sys.argv) == 3:
+            # On récupère l'iframe contenant le formulaire de connexion
+            # iframe = self.findElement('iframe')
+        
             e_identifiant = self.findElement('input#identifiant')
             e_identifiant.set_value(sys.argv[1])
             e_continuer = self.findElement('div#btnContinuer>button')
@@ -30,27 +35,29 @@ class HTML_LBP(HTML):
                 for button in buttons:
                     if button.text == x:
                         button.click()
-                        time.sleep(0.2)
+                        time.sleep(0.3)
                         break
+            time.sleep(0.5)  # Petite pause pour s'assurer que tous les clics ont été pris en compte avant de confirmer
             self.findElement('button#btnConfirmer').click()
         
     def get_liste_comptes(self) -> list[str]:
         self.get(self.url_page_liste_comptes)
         # Retourne la liste des comptes disponibles
         options = self.findElements('select#liste-comptes>option') #liste des options du select>option
-        self.dict_comptes = {i.text:i for i in options}   # on mémorise dans un dictionnaire les comptes disponibles
+        self.dict_comptes = {i.text:(i, i.get_attribute('value')) for i in options}   # on mémorise dans un dictionnaire les comptes disponibles
         return list(self.dict_comptes.keys())             # clé = nom du compte, valeur = élément option correspondant
 
-    def charger_page_releve(self, compte) -> None:
+    def charger_page_releve(self, compte: str) -> None:
         assert self.chrome.current_url == self.url_page_liste_comptes, "La page des comptes n'est pas chargée"
         # on positionne l'attribut 'selected=True' sur l'option correspondant au compte choisi
-        elem = self.dict_comptes[compte]
+        elem, uuid = self.dict_comptes[compte]
         self.execute_script("arguments[0].setAttribute('selected', 'true')", elem)
         # On clique sur le bouton "Consulter le compte" pour accéder au relevé du compte choisi
         bouton_consulter=self.findElement('button[aria-label="Consulter le compte"]')
-        # self.execute_script('arguments[0].click()', bouton_consulter) 
-        bouton_consulter.click() 
-        pass
+        self.execute_script('arguments[0].click()', bouton_consulter) 
+        # On attend que la page du relevé soit chargée
+        pattern = uuid if compte.startswith("CCP") else self.CNXRELEVE
+        self.waitFor(pattern, self.DELAY) 
 
                  
     def waitForCnxComptes(self) -> None:
@@ -61,7 +68,7 @@ class HTML_LBP(HTML):
         self.url_page_liste_comptes = lien.get_attribute('href')
     
     def waitForRelevé(self) -> None:                        
-        # Attend que la page Relevé soit chargée.
+        # Attend que la page Relevé soit chargée, une deuxième fois après charger_page_relevé
         # Initialise le tableau self.rows avec la liste des opérations,
         self.waitFor(self.CNXRELEVE, self.DELAY)
         try:
