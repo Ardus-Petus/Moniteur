@@ -31,10 +31,10 @@ class HTML(ABC):
         return self.chrome.findElement(selector, base)
 
     def findElements(self, selector: str, base: Any = None) -> list[ILocatorProtocol]:
-        return self.chrome.findElements(selector, base)
+        return list(self.chrome.findElements(selector, base))
 
     def findCells(self, base: Any = None) -> list[ILocatorProtocol]:
-        return self.chrome.findCells(base)
+        return list(self.chrome.findCells(base))
 
     def get(self, url: str) -> None:
         self.chrome.get(url)

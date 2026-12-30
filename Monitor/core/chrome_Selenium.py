@@ -7,6 +7,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.remote.webelement import WebElement
 from Monitor.core.chrome import Chrome, port_num, DOWNLOAD_DIR
+import re
 
 class ILocator:
     # `driver` est en pratique un ChromeDriver (cf. ChromeDriver.findElement), d'où le type Any
@@ -20,7 +21,7 @@ class ILocator:
         return self.element.text
 
     def click(self)->None:
-        self.element.click()
+        self.driver.execute_script("arguments[0].click();", self.element)
 
     def get_attribute(self, name: str) -> str:
         return str(self.element.get_attribute(name) or "")  # type: ignore[reportUnknownMemberType]
@@ -98,7 +99,7 @@ class ILocator:
         # 2) Réécrit le script : "el" → "arguments[i]"
         # Exemple : el.setAttribute(...)  → arguments[0].setAttribute(...)
         for i in range(len(fixed_args)):
-            script = script.replace(f"el", f"arguments[{i}]")
+            script = re.sub(rf"\bel\b", f"arguments[{i}]", script)
 
         # 3) Exécute le script Selenium
         return self.driver.execute_script(script, *fixed_args)
@@ -114,7 +115,7 @@ class ChromeDriver(Chrome):
         # self.wait = WebDriverWait(self.driver, 30)
 
     def findElement(self, selector: str, base: Any = None) -> ILocator:
-        root: Any = self.driver if base is None else base._el
+        root: Any = self.driver if base is None else base.element
         if selector.startswith("//") or selector.startswith(".//"):
             el = root.find_element(By.XPATH, selector)
         else:
@@ -122,7 +123,7 @@ class ChromeDriver(Chrome):
         return ILocator(self, el)
 
     def findElements(self, selector: str, base: Any = None) -> list[ILocator]:
-        root: Any = self.driver if base is None else base._el
+        root: Any = self.driver if base is None else base.element
         try:
             if selector.startswith("//") or selector.startswith(".//"):
                 els = root.find_elements(By.XPATH, selector)
@@ -173,7 +174,8 @@ class ChromeDriver(Chrome):
         # Réécriture automatique du script :
         # "el" → "arguments[i]"
         for i in range(len(fixed_args)):
-            script = script.replace("el", f"arguments[{i}]")
+            script = re.sub(rf"\bel\b", f"arguments[{i}]", script)
+   
 
         return self.driver.execute_script(script, *fixed_args)
 
@@ -197,7 +199,7 @@ class ChromeDriver(Chrome):
 
         while time.time() < end:
             files = os.listdir(DOWNLOAD_DIR)
-            done = [f for f in files if not f.endswith(".crdownload")]
+            done = [f for f in files if not (f.endswith(".crdownload") or f.endswith(".tmp"))]
             if done:
                 return os.path.join(DOWNLOAD_DIR, done[0])
             time.sleep(0.1)

@@ -58,7 +58,7 @@ class Chrome:
                 time.sleep(0.1)
         else:
             raise RuntimeError("Chrome n'a pas ouvert le port CDP")
-        self.hwnd = get_stable_chrome_hwnd(self.proc.pid)
+        self.hwnd: int = get_stable_chrome_hwnd(self.proc.pid) or 0
 
     def __del__(self):
             if hasattr(self, 'proc'):

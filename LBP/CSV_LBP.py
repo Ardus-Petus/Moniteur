@@ -1,8 +1,8 @@
 from LBP.HTML_LBP import HTML_LBP 
 from Banque.core.Ope import Ope
 import datetime
-import time
 import csv
+import time
 
 class CSV_LBP(HTML_LBP):
     """Classe pour gérer les opérations bancaires avec téléchargement CSV spécifique à La Banque Postale."""
@@ -16,7 +16,7 @@ class CSV_LBP(HTML_LBP):
         self.waitFor(self.CNXRELEVE, self.DELAY)
         time.sleep(0.3)  # Attendre un court instant pour s'assurer que la page est complètement chargée
         # timer.time("Page relevé CSV chargée", __name__)
-        page_releve = self.chrome.current_url
+        page_courante = self.chrome.current_url
 
         # Accès au lien de téléchargement du relevé
         bouton_download = self.findElement('a[title^="Télécharger"]')
@@ -48,9 +48,9 @@ class CSV_LBP(HTML_LBP):
         # Chargement des lignes du tableau [[date, lib, montant]]
         self.rows = list(reader)[7:] #On exclut les 7 premières lignes (en-têtes)
         csvfile.close()
-        #os.remove(path_csv)
+        # os.remove(file)
         # timer.time("Fichier CSV lu et lignes extraites", __name__)
-        self.get(page_releve)
+        self.get(page_courante)
 
     def getHTMLOpe(self, i: int) -> Ope:
         """Retourne l'opération à l'index i, renvoie EOF si l'index est hors du tableau.
